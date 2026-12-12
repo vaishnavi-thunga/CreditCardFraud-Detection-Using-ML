@@ -1,0 +1,43 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django database
+db.sqlite3
+db.sqlite3-journal
+
+# Uploaded datasets and results
+media/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Machine learning datasets
+ml_engine/datasets/
+
+# Trained models
+ml_engine/trained_models/
+*.npz
+
+# Generated static files
+staticfiles/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log

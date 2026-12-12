@@ -1,0 +1,13 @@
+{
+    "algorithm": "Gaussian Naive Bayes",
+    "accuracy": 0.9775490783491347,
+    "precision": 0.05776444111027757,
+    "recall": 0.8105263157894737,
+    "f1_score": 0.10784313725490197,
+    "roc_auc": 0.9488038953184271,
+    "average_precision": 0.07610469077542928,
+    "true_negative": 55395,
+    "false_positive": 1256,
+    "false_negative": 18,
+    "true_positive": 77
+}

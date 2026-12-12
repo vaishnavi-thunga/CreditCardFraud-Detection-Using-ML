@@ -1,0 +1,23 @@
+{
+    "algorithm": "Autoencoder",
+    "dataset": "Credit Card Fraud Dataset",
+    "architecture": [
+        30,
+        16,
+        8,
+        16,
+        30
+    ],
+    "accuracy": 0.9893384555739612,
+    "precision": 0.11246200607902736,
+    "recall": 0.7789473684210526,
+    "f1_score": 0.19654714475431606,
+    "roc_auc": 0.9369364966846871,
+    "average_precision": 0.19235400207885175,
+    "true_negative": 56067,
+    "false_positive": 584,
+    "false_negative": 21,
+    "true_positive": 74,
+    "threshold": 3.3193427377229496,
+    "iterations": 50
+}

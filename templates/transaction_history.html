@@ -1,0 +1,493 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Transaction History | FraudGuard AI
+{% endblock %}
+
+{% block content %}
+
+<section class="history-section">
+
+    <!-- Page Heading -->
+
+    <div class="history-heading">
+
+        <span class="tag">
+            TRANSACTION RECORDS
+        </span>
+
+        <h1>Transaction History</h1>
+
+        <p>
+            Access, search and manage your previous
+            fraud detection results.
+        </p>
+
+    </div>
+
+    <!-- Statistics -->
+
+    <div class="history-stats">
+
+        <div class="history-stat-card">
+
+            <p>Detection Runs</p>
+
+            <h2>{{ total_runs }}</h2>
+
+        </div>
+
+        <div class="history-stat-card">
+
+            <p>Analysed Transactions</p>
+
+            <h2>{{ total_analysed }}</h2>
+
+        </div>
+
+        <div class="history-stat-card">
+
+            <p>Genuine Predictions</p>
+
+            <h2 class="history-green">
+                {{ total_genuine }}
+            </h2>
+
+        </div>
+
+        <div class="history-stat-card">
+
+            <p>Suspicious Predictions</p>
+
+            <h2 class="history-red">
+                {{ total_fraud }}
+            </h2>
+
+        </div>
+
+    </div>
+
+    <p class="history-note">
+
+        Statistics include all previous detection runs.
+        Transactions analysed multiple times are counted
+        in each run.
+
+        Total skipped predictions: {{ total_skipped }}
+
+    </p>
+
+    <!-- Search and Filters -->
+
+    <div class="history-filter-card">
+
+        <h2>Search and Filter Records</h2>
+
+        <form method="GET" class="history-filter-form">
+
+            <div class="history-filter-grid">
+
+                <div class="history-form-group">
+
+                    <label for="search">
+                        Dataset Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="search"
+                        name="search"
+                        placeholder="Search dataset..."
+                        value="{{ search }}"
+                    >
+
+                </div>
+
+                <div class="history-form-group">
+
+                    <label for="algorithm">
+                        Algorithm
+                    </label>
+
+                    <select
+                        name="algorithm"
+                        id="algorithm"
+                    >
+
+                        <option value="">
+                            All Algorithms
+                        </option>
+
+                        {% for value, label in algorithm_choices %}
+
+                        <option
+                            value="{{ value }}"
+                            {% if selected_algorithm == value %}
+                            selected
+                            {% endif %}
+                        >
+                            {{ label }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="history-form-group">
+
+                    <label for="status">
+                        Detection Status
+                    </label>
+
+                    <select name="status" id="status">
+
+                        <option value="">
+                            All Results
+                        </option>
+
+                        <option
+                            value="suspicious"
+                            {% if selected_status == 'suspicious' %}
+                            selected
+                            {% endif %}
+                        >
+                            Contains Suspicious Transactions
+                        </option>
+
+                        <option
+                            value="genuine"
+                            {% if selected_status == 'genuine' %}
+                            selected
+                            {% endif %}
+                        >
+                            No Suspicious Predictions
+                        </option>
+
+                        <option
+                            value="skipped"
+                            {% if selected_status == 'skipped' %}
+                            selected
+                            {% endif %}
+                        >
+                            Contains Skipped Transactions
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="history-form-group">
+
+                    <label for="date_from">
+                        From Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="date_from"
+                        name="date_from"
+                        value="{{ date_from }}"
+                    >
+
+                </div>
+
+                <div class="history-form-group">
+
+                    <label for="date_to">
+                        To Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="date_to"
+                        name="date_to"
+                        value="{{ date_to }}"
+                    >
+
+                </div>
+
+            </div>
+
+            <div class="history-filter-actions">
+
+                <button
+                    type="submit"
+                    class="btn primary-btn"
+                >
+                    Apply Filters
+                </button>
+
+                <a
+                    href="{% url 'transaction_history' %}"
+                    class="btn secondary-btn"
+                >
+                    Reset Filters
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- History Records -->
+
+    <div class="history-table-card">
+
+        <div class="history-table-heading">
+
+            <div>
+
+                <h2>Previous Detection Results</h2>
+
+                <p>
+                    {{ filtered_count }} records found
+                </p>
+
+            </div>
+
+            <a
+                href="{% url 'dataset_history' %}"
+                class="btn primary-btn"
+            >
+                New Detection
+            </a>
+
+        </div>
+
+        {% if page_obj %}
+
+        <div class="history-table-wrapper">
+
+            <table class="history-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Dataset</th>
+
+                        <th>Algorithm</th>
+
+                        <th>Total</th>
+
+                        <th>Analysed</th>
+
+                        <th>Genuine</th>
+
+                        <th>Suspicious</th>
+
+                        <th>Skipped</th>
+
+                        <th>Flagged Rate</th>
+
+                        <th>Date</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for record in page_obj %}
+
+                    <tr>
+
+                        <td>#{{ record.id }}</td>
+
+                        <td>
+                            {{ record.dataset.name }}
+                        </td>
+
+                        <td>
+
+                            <span class="history-algorithm">
+
+                                {{ record.get_algorithm_display }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+                            {{ record.total_transactions }}
+                        </td>
+
+                        <td>
+                            {{ record.analysed_transactions }}
+                        </td>
+
+                        <td class="history-green">
+                            {{ record.genuine_transactions }}
+                        </td>
+
+                        <td class="history-red">
+                            {{ record.fraud_transactions }}
+                        </td>
+
+                        <td>
+                            {{ record.skipped_transactions }}
+                        </td>
+
+                        <td>
+
+                            {% if record.analysed_transactions %}
+
+                            {{ record.fraud_rate|floatformat:4 }}%
+
+                            {% else %}
+
+                            N/A
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {{ record.created_at|date:"d M Y" }}
+
+                            <small class="history-time">
+
+                                {{ record.created_at|date:"H:i" }}
+
+                            </small>
+
+                        </td>
+
+                        <td>
+
+                            <div class="history-row-actions">
+
+                                <a
+                                    href="{% url 'bulk_results' record.dataset.id %}?run={{ record.id }}"
+                                    class="history-view-btn"
+                                >
+                                    View
+                                </a>
+
+                                <a
+                                    href="{% url 'download_bulk_result' record.id %}"
+                                    class="history-download-btn"
+                                >
+                                    CSV
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Pagination -->
+
+        <div class="history-pagination">
+
+            {% if page_obj.has_previous %}
+
+            <a
+                href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page=1"
+            >
+                First
+            </a>
+
+            <a
+                href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+            >
+                Previous
+            </a>
+
+            {% endif %}
+
+            <span class="history-current-page">
+
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a
+                href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+            >
+                Next
+            </a>
+
+            <a
+                href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.paginator.num_pages }}"
+            >
+                Last
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+
+        <div class="history-empty">
+
+            <div class="history-empty-icon">
+                &#128203;
+            </div>
+
+            <h2>No Detection Records Found</h2>
+
+            <p>
+                Run fraud detection on an uploaded
+                dataset or try changing your filters.
+            </p>
+
+            <a
+                href="{% url 'dataset_history' %}"
+                class="btn primary-btn"
+            >
+                Browse Datasets
+            </a>
+
+            <a
+                href="{% url 'transaction_history' %}"
+                class="btn secondary-btn"
+            >
+                Clear Filters
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Back Button -->
+
+    <div class="history-bottom-actions">
+
+        <a
+            href="{% url 'dashboard' %}"
+            class="btn secondary-btn"
+        >
+            &larr; Back to Dashboard
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

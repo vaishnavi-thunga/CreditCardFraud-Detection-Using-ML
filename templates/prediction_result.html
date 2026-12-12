@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Prediction Result | FraudGuard AI
+{% endblock %}
+
+{% block content %}
+
+<section class="prediction-section">
+
+    <div class="dataset-heading">
+
+        <span class="tag">
+            TRANSACTION ANALYSIS
+        </span>
+
+        <h1>Fraud Prediction Result</h1>
+
+        <p>
+            Transaction classification generated
+            by the machine learning model.
+        </p>
+
+    </div>
+
+
+    <div class="result-card">
+
+        {% if prediction.prediction == 1 %}
+
+            <div class="result-status fraud-result">
+
+                <div class="result-symbol">!</div>
+
+                <h1>Potential Fraud Detected</h1>
+
+                <p>
+                    The model classified this
+                    transaction as potentially fraudulent.
+                </p>
+
+            </div>
+
+        {% else %}
+
+            <div class="result-status genuine-result">
+
+                <div class="result-symbol">✓</div>
+
+                <h1>Genuine Transaction</h1>
+
+                <p>
+                    The model classified this
+                    transaction as genuine.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+
+        <div class="result-details">
+
+            <div>
+
+                <p>Transaction Amount</p>
+
+                <h3>{{ prediction.amount|floatformat:2 }}</h3>
+
+            </div>
+
+            <div>
+
+                <p>Algorithm</p>
+
+                <h3>{{ prediction.algorithm }}</h3>
+
+            </div>
+
+            <div>
+
+                <p>Prediction</p>
+
+                <h3>
+                    {{ prediction.get_prediction_display }}
+                </h3>
+
+            </div>
+
+            <div>
+
+                <p>Analysis Date</p>
+
+                <h3>
+                    {{ prediction.created_at|date:"d M Y, H:i" }}
+                </h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="probability-section">
+
+            <h2>Estimated Class Probabilities</h2>
+
+            <div class="probability-heading">
+
+                <span>Genuine</span>
+
+                <strong class="genuine-text">
+
+                    {{ prediction.genuine_probability }}%
+
+                </strong>
+
+            </div>
+
+            <progress
+                class="probability-track genuine-bar"
+                value="{{ prediction.genuine_probability|floatformat:'2u' }}"
+                max="100">
+
+            </progress>
+
+
+            <div class="probability-heading">
+
+                <span>Fraudulent</span>
+
+                <strong class="fraud-text">
+
+                    {{ prediction.fraud_probability }}%
+
+                </strong>
+
+            </div>
+
+            <progress
+                class="probability-track fraud-bar"
+                value="{{ prediction.fraud_probability|floatformat:'2u' }}"
+                max="100">
+
+            </progress>
+
+            <p class="statistics-note">
+
+                These are model-estimated probabilities,
+                not guaranteed or independently calibrated
+                fraud risks.
+
+            </p>
+
+        </div>
+
+
+        <div class="result-actions">
+
+            <a href="{% url 'fraud_prediction' %}"
+               class="btn primary-btn">
+
+                Analyse Another Transaction
+
+            </a>
+
+            <a href="{% url 'dashboard' %}"
+               class="btn secondary-btn">
+
+                Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

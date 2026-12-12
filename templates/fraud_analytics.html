@@ -1,0 +1,510 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+Fraud Analytics | FraudGuard AI
+{% endblock %}
+
+{% block content %}
+
+<section class="fa-section">
+
+    <!-- Page Heading -->
+
+    <div class="fa-heading">
+
+        <span class="tag">
+            INTELLIGENT TRANSACTION ANALYSIS
+        </span>
+
+        <h1>Fraud Analytics</h1>
+
+        <p>
+            Explore transaction patterns, detection
+            statistics and suspicious activities.
+        </p>
+
+    </div>
+
+    {% if selected_result %}
+
+    <!-- Detection Result Selection -->
+
+    <div class="fa-panel">
+
+        <h2>Select Detection Result</h2>
+
+        <form method="GET" class="fa-select-form">
+
+            <div class="fa-form-group">
+
+                <label for="result">
+                    Dataset and Algorithm
+                </label>
+
+                <select name="result" id="result">
+
+                    {% for result in results %}
+
+                    <option
+                        value="{{ result.id }}"
+                        {% if selected_result.id == result.id %}
+                        selected
+                        {% endif %}
+                    >
+
+                        {{ result.dataset.name }}
+                        -
+                        {{ result.get_algorithm_display }}
+                        -
+                        {{ result.created_at|date:"d M Y, H:i" }}
+                        (#{{ result.id }})
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <button
+                type="submit"
+                class="btn primary-btn"
+            >
+                View Analytics
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Selected Result Information -->
+
+    <div class="fa-result-info">
+
+        <div>
+
+            <h2>
+                {{ selected_result.dataset.name }}
+            </h2>
+
+            <p>
+                {{ selected_result.get_algorithm_display }}
+            </p>
+
+        </div>
+
+        <span class="online-status">
+            Analysis Completed
+        </span>
+
+    </div>
+
+    <!-- Main Statistics -->
+
+    <div class="fa-stats">
+
+        <div class="fa-stat-card">
+
+            <p>Analysed Transactions</p>
+
+            <h2>{{ statistics.analysed }}</h2>
+
+        </div>
+
+        <div class="fa-stat-card">
+
+            <p>Genuine Predictions</p>
+
+            <h2 class="fa-green">
+                {{ statistics.genuine }}
+            </h2>
+
+        </div>
+
+        <div class="fa-stat-card">
+
+            <p>Suspicious Predictions</p>
+
+            <h2 class="fa-red">
+                {{ statistics.fraud }}
+            </h2>
+
+        </div>
+
+        <div class="fa-stat-card">
+
+            <p>Flagged Rate</p>
+
+            <h2 class="fa-orange">
+
+                {% if statistics.analysed %}
+
+                {{ statistics.fraud_rate|floatformat:4 }}%
+
+                {% else %}
+
+                N/A
+
+                {% endif %}
+
+            </h2>
+
+        </div>
+
+    </div>
+
+    <p class="fa-note">
+
+        Total transactions: {{ statistics.total }}
+        |
+        Skipped transactions: {{ statistics.skipped }}
+
+        <br>
+
+        Suspicious predictions indicate potential fraud,
+        not confirmed fraudulent activity.
+
+    </p>
+
+    <!-- Amount Statistics -->
+
+    {% if not file_error %}
+
+    <div class="fa-amount-stats">
+
+        <div class="fa-stat-card">
+
+            <p>Average Analysed Amount</p>
+
+            <h2>
+                {{ statistics.average_amount|floatformat:2 }}
+            </h2>
+
+        </div>
+
+        <div class="fa-stat-card">
+
+            <p>Total Suspicious Amount</p>
+
+            <h2 class="fa-red">
+                {{ statistics.suspicious_amount|floatformat:2 }}
+            </h2>
+
+        </div>
+
+        <div class="fa-stat-card">
+
+            <p>Highest Suspicious Amount</p>
+
+            <h2 class="fa-orange">
+                {{ statistics.highest_suspicious_amount|floatformat:2 }}
+            </h2>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    <!-- Charts -->
+
+    <div class="fa-panel">
+
+        <div class="fa-panel-heading">
+
+            <h2>Transaction Distribution</h2>
+
+            <button
+                type="button"
+                class="fa-download"
+                onclick="downloadAnalyticsChart('fa-distribution')"
+            >
+                Download Chart
+            </button>
+
+        </div>
+
+        <div class="fa-chart">
+
+            <canvas id="fa-distribution"></canvas>
+
+        </div>
+
+    </div>
+
+    {% if file_error %}
+
+    <div class="fa-panel">
+
+        <p class="fa-orange">
+
+            The saved CSV file could not be read.
+            Transaction amount analytics are unavailable.
+
+        </p>
+
+    </div>
+
+    {% else %}
+
+    <div class="fa-chart-grid">
+
+        <!-- Genuine Amount Distribution -->
+
+        <div class="fa-panel">
+
+            <div class="fa-panel-heading">
+
+                <h2>Genuine Transaction Amounts</h2>
+
+                <button
+                    type="button"
+                    class="fa-download"
+                    onclick="downloadAnalyticsChart('fa-genuine')"
+                >
+                    PNG
+                </button>
+
+            </div>
+
+            <div class="fa-chart">
+
+                <canvas id="fa-genuine"></canvas>
+
+            </div>
+
+        </div>
+
+        <!-- Suspicious Amount Distribution -->
+
+        <div class="fa-panel">
+
+            <div class="fa-panel-heading">
+
+                <h2>Suspicious Transaction Amounts</h2>
+
+                <button
+                    type="button"
+                    class="fa-download"
+                    onclick="downloadAnalyticsChart('fa-fraud')"
+                >
+                    PNG
+                </button>
+
+            </div>
+
+            <div class="fa-chart">
+
+                <canvas id="fa-fraud"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Average Transaction Amount -->
+
+    <div class="fa-panel">
+
+        <div class="fa-panel-heading">
+
+            <h2>Average Transaction Amount</h2>
+
+            <button
+                type="button"
+                class="fa-download"
+                onclick="downloadAnalyticsChart('fa-average')"
+            >
+                Download Chart
+            </button>
+
+        </div>
+
+        <div class="fa-chart">
+
+            <canvas id="fa-average"></canvas>
+
+        </div>
+
+    </div>
+
+    <!-- Suspicious Transactions Table -->
+
+    <div class="fa-panel">
+
+        <div class="fa-panel-heading">
+
+            <div>
+
+                <h2>Suspicious Transaction Details</h2>
+
+                <p class="fa-note">
+
+                    Showing up to 20 suspicious
+                    transactions with the highest amounts.
+
+                </p>
+
+            </div>
+
+            <a
+                href="{% url 'download_bulk_result' selected_result.id %}"
+                class="btn primary-btn"
+            >
+                Download CSV
+            </a>
+
+        </div>
+
+        {% if suspicious_transactions %}
+
+        <div class="fa-table-wrapper">
+
+            <table class="fa-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Transaction Row</th>
+
+                        <th>Transaction Amount</th>
+
+                        <th>Detection Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in suspicious_transactions %}
+
+                    <tr>
+
+                        <td>
+                            #{{ item.row_number }}
+                        </td>
+
+                        <td>
+                            {{ item.amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+
+                            <span class="fa-suspicious-badge">
+                                {{ item.status }}
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="fa-empty">
+
+            <h3>No Suspicious Predictions</h3>
+
+            <p>
+                The available result rows contain
+                no suspicious predictions.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+    <!-- Navigation -->
+
+    <div class="fa-actions">
+
+        <a
+            href="{% url 'bulk_results' selected_result.dataset.id %}?run={{ selected_result.id }}"
+            class="btn primary-btn"
+        >
+            View Detection Result
+        </a>
+
+        <a
+            href="{% url 'transaction_history' %}"
+            class="btn secondary-btn"
+        >
+            Transaction History
+        </a>
+
+        <a
+            href="{% url 'dashboard' %}"
+            class="btn secondary-btn"
+        >
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    {% else %}
+
+    <!-- Empty Analytics Page -->
+
+    <div class="fa-panel fa-empty">
+
+        <div class="fa-empty-icon">
+            &#128202;
+        </div>
+
+        <h2>No Analytics Available</h2>
+
+        <p>
+
+            Upload a dataset and perform automatic
+            fraud detection to generate analytics.
+
+        </p>
+
+        <a
+            href="{% url 'dataset_history' %}"
+            class="btn primary-btn"
+        >
+            Run Fraud Detection
+        </a>
+
+        <a
+            href="{% url 'dashboard' %}"
+            class="btn secondary-btn"
+        >
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{{ chart_data|json_script:"fa-chart-data" }}
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+<script src="{% static 'js/analytics.js' %}"></script>
+
+{% endblock %}

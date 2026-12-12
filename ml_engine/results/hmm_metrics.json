@@ -1,0 +1,18 @@
+{
+    "algorithm": "Hidden Markov Model",
+    "implementation": "Custom Gaussian HMM",
+    "dataset": "Synthetic Sequential Dataset",
+    "accuracy": 0.9889130434782609,
+    "precision": 0.5887096774193549,
+    "recall": 1.0,
+    "f1_score": 0.7411167512690355,
+    "roc_auc": 0.9999092204762294,
+    "average_precision": 0.9936932941109852,
+    "true_negative": 4476,
+    "false_positive": 51,
+    "false_negative": 0,
+    "true_positive": 73,
+    "threshold": 4.332190936610745,
+    "window_size": 5,
+    "converged": true
+}

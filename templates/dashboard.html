@@ -1,0 +1,363 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Dashboard | FraudGuard AI
+{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-section">
+
+    <!-- Dashboard Header -->
+
+    <div class="dashboard-heading">
+
+        <div>
+
+            <span class="tag">
+                FRAUD MONITORING DASHBOARD
+            </span>
+
+            <h1>
+                Welcome, {{ user.first_name|default:user.username }}
+            </h1>
+
+            <p>
+                Manage datasets, detect suspicious transactions
+                and explore intelligent fraud analytics.
+            </p>
+
+        </div>
+
+        <span class="online-status">
+            Account Active
+        </span>
+
+    </div>
+
+
+    <!-- Statistics Cards -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+
+            <p>Total Uploaded Transactions</p>
+
+            <h2>{{ total_transactions }}</h2>
+
+        </div>
+
+        <div class="stat-card genuine">
+
+            <p>Actual Genuine Transactions</p>
+
+            <h2>{{ genuine_transactions }}</h2>
+
+        </div>
+
+        <div class="stat-card fraud">
+
+            <p>Actual Fraudulent Transactions</p>
+
+            <h2>{{ fraud_transactions }}</h2>
+
+        </div>
+
+        <div class="stat-card">
+
+            <p>Actual Fraud Rate</p>
+
+            <h2>
+
+                {% if labelled_transactions %}
+
+                    {{ fraud_rate }}%
+
+                {% else %}
+
+                    Unknown
+
+                {% endif %}
+
+            </h2>
+
+        </div>
+
+    </div>
+
+    <p class="statistics-note">
+
+        Uploaded Datasets: {{ dataset_count }}
+
+        |
+
+        Completed Detection Runs: {{ prediction_runs }}
+
+    </p>
+
+    <p class="statistics-note">
+
+        Actual fraud statistics are based on known
+        transaction labels in uploaded datasets.
+
+    </p>
+
+
+    <!-- Four Main Modules -->
+
+    <h2 class="dashboard-subtitle">
+        System Modules
+    </h2>
+
+    <div class="card-grid four-module-grid">
+
+
+        <!-- Dataset Management -->
+
+        <div class="feature-card">
+
+            <div class="feature-icon">01</div>
+
+            <h3>Dataset Management</h3>
+
+            <p>
+                Upload new transaction datasets, validate
+                CSV files and manage previously uploaded
+                datasets.
+            </p>
+
+            <div class="module-actions">
+
+                <a href="{% url 'upload_dataset' %}"
+                   class="btn primary-btn">
+
+                    Upload Dataset
+
+                </a>
+
+                <a href="{% url 'dataset_history' %}"
+                   class="btn secondary-btn">
+
+                    View Datasets
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- Automatic Fraud Detection -->
+
+        <div class="feature-card">
+
+            <div class="feature-icon">02</div>
+
+            <h3>Automatic Fraud Detection</h3>
+
+            <p>
+                Automatically detect suspicious transactions
+                using trained machine learning models
+                without manually entering transaction values.
+            </p>
+
+            <div class="module-actions">
+
+                <a href="{% url 'dataset_history' %}"
+                   class="btn primary-btn">
+
+                    Run Fraud Detection
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- Fraud Analytics -->
+
+        <div class="feature-card">
+
+            <div class="feature-icon">03</div>
+
+            <h3>Fraud Analytics</h3>
+
+            <p>
+                Visualise genuine and suspicious transactions
+                through interactive doughnut charts,
+                bar graphs and detection statistics.
+            </p>
+
+            <div class="module-actions">
+
+                <a href="{% url 'fraud_analytics' %}"
+   class="btn primary-btn">
+
+    View Analytics
+
+</a>
+            </div>
+
+        </div>
+
+
+        <!-- Transaction History -->
+
+        <div class="feature-card">
+
+            <div class="feature-icon">04</div>
+
+            <h3>Transaction History</h3>
+
+            <p>
+                Access previous fraud detection results,
+                review suspicious transaction records
+                and download prediction files.
+            </p>
+
+            <div class="module-actions">
+
+                <a
+    href="{% url 'transaction_history' %}"
+    class="btn primary-btn"
+>
+    View History
+</a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Recent Detection Results -->
+
+    <div class="recent-results">
+
+        <h2 class="dashboard-subtitle">
+            Recent Detection Results
+        </h2>
+
+        <p class="statistics-note">
+            Your five most recent fraud detection runs.
+        </p>
+
+        <div class="table-container">
+
+            <table class="dataset-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Dataset</th>
+
+                        <th>Algorithm</th>
+
+                        <th>Analysed</th>
+
+                        <th>Genuine</th>
+
+                        <th>Suspicious</th>
+
+                        <th>Flagged Rate</th>
+
+                        <th>Date</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for result in latest_results %}
+
+                    <tr>
+
+                        <td>
+                            {{ result.dataset.name }}
+                        </td>
+
+                        <td>
+                            {{ result.get_algorithm_display }}
+                        </td>
+
+                        <td>
+                            {{ result.analysed_transactions }}
+                        </td>
+
+                        <td class="genuine-text">
+
+                            {{ result.genuine_transactions }}
+
+                        </td>
+
+                        <td class="fraud-text">
+
+                            {{ result.fraud_transactions }}
+
+                        </td>
+
+                        <td>
+
+                            {% if result.analysed_transactions %}
+
+                                {{ result.fraud_rate|floatformat:4 }}%
+
+                            {% else %}
+
+                                N/A
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {{ result.created_at|date:"d M Y" }}
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'bulk_results' result.dataset.id %}"
+                               class="btn secondary-btn">
+
+                                View Results
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="8" class="empty-table">
+
+                            No fraud detection results available.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

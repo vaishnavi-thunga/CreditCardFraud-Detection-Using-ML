@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Autoencoder | FraudGuard AI
+{% endblock %}
+
+{% block content %}
+
+<section class="prediction-section">
+
+    <div class="dataset-heading">
+
+        <span class="tag">
+            NEURAL NETWORK FRAUD DETECTION
+        </span>
+
+        <h1>Autoencoder</h1>
+
+        <p>
+            Detect unusual transaction patterns
+            using neural network reconstruction
+            and anomaly detection.
+        </p>
+
+    </div>
+
+    <div class="prediction-card">
+
+        <div class="model-info">
+
+            <div>
+
+                <h3>Selected Algorithm</h3>
+
+                <p>Autoencoder Neural Network</p>
+
+            </div>
+
+            <span class="online-status">
+                Anomaly Detection
+            </span>
+
+        </div>
+
+
+        <!-- Autoencoder Description -->
+
+        <div class="hmm-description">
+
+            <h3>How does it work?</h3>
+
+            <p>
+                The Autoencoder learns normal
+                transaction patterns and reconstructs
+                the submitted transaction features.
+            </p>
+
+            <p>
+                A high reconstruction error may
+                indicate unusual or potentially
+                fraudulent behaviour.
+            </p>
+
+        </div>
+
+
+        <!-- Neural Network Architecture -->
+
+        <div class="network-architecture">
+
+            <div class="network-layer">
+
+                <h2>30</h2>
+
+                <p>Input</p>
+
+            </div>
+
+            <span class="network-arrow">→</span>
+
+            <div class="network-layer">
+
+                <h2>16</h2>
+
+                <p>Encoder</p>
+
+            </div>
+
+            <span class="network-arrow">→</span>
+
+            <div class="network-layer bottleneck">
+
+                <h2>8</h2>
+
+                <p>Bottleneck</p>
+
+            </div>
+
+            <span class="network-arrow">→</span>
+
+            <div class="network-layer">
+
+                <h2>16</h2>
+
+                <p>Decoder</p>
+
+            </div>
+
+            <span class="network-arrow">→</span>
+
+            <div class="network-layer">
+
+                <h2>30</h2>
+
+                <p>Output</p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Prediction Form -->
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <h2>Transaction Details</h2>
+
+            <p class="statistics-note">
+
+                Enter all 30 numerical transaction
+                features from a compatible anonymized
+                credit card dataset.
+
+            </p>
+
+            <div class="prediction-grid">
+
+                {% for field in form %}
+
+                <div class="form-group">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+
+                    <p class="field-error">
+
+                        {{ error }}
+
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <button
+                type="submit"
+                class="btn primary-btn auth-button"
+            >
+
+                Analyse Transaction
+
+            </button>
+
+        </form>
+
+
+        <!-- Prediction Result -->
+
+        {% if result %}
+
+        <div class="hmm-result">
+
+            <h2>Autoencoder Analysis Result</h2>
+
+            {% if result.prediction == 1 %}
+
+            <div class="result-status fraud-result">
+
+                <div class="result-symbol">!</div>
+
+                <h1>Potential Fraud Detected</h1>
+
+                <p>
+
+                    The reconstruction error exceeds
+                    the learned anomaly threshold.
+
+                </p>
+
+            </div>
+
+            {% else %}
+
+            <div class="result-status genuine-result">
+
+                <div class="result-symbol">✓</div>
+
+                <h1>Genuine Transaction</h1>
+
+                <p>
+
+                    The transaction was not flagged
+                    by the Autoencoder.
+
+                </p>
+
+            </div>
+
+            {% endif %}
+
+
+            <div class="result-details">
+
+                <div>
+
+                    <p>Transaction Amount</p>
+
+                    <h3>
+
+                        {{ result.amount|floatformat:2 }}
+
+                    </h3>
+
+                </div>
+
+                <div>
+
+                    <p>Algorithm</p>
+
+                    <h3>{{ result.algorithm }}</h3>
+
+                </div>
+
+                <div>
+
+                    <p>Reconstruction Error</p>
+
+                    <h3>
+
+                        {{ result.reconstruction_error }}
+
+                    </h3>
+
+                </div>
+
+                <div>
+
+                    <p>Detection Threshold</p>
+
+                    <h3>{{ result.threshold }}</h3>
+
+                </div>
+
+            </div>
+
+
+            <div class="hmm-decision">
+
+                <h3>Model Explanation</h3>
+
+                {% if result.prediction == 1 %}
+
+                <p class="fraud-text">
+
+                    The model could not reconstruct
+                    this transaction within the
+                    expected error threshold.
+
+                </p>
+
+                {% else %}
+
+                <p class="genuine-text">
+
+                    The reconstruction error is
+                    within the learned threshold.
+
+                </p>
+
+                {% endif %}
+
+                <p class="statistics-note">
+
+                    Reconstruction error is an
+                    anomaly score, not a fraud
+                    probability or proof of fraud.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+
+        <a
+            href="{% url 'dashboard' %}"
+            class="back-link"
+        >
+
+            ← Back to Dashboard
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

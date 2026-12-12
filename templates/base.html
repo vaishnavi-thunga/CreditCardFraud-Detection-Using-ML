@@ -1,0 +1,450 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="FraudGuard AI - Intelligent Credit Card Fraud Detection System"
+    >
+
+    <meta name="theme-color" content="#071426">
+
+    <title>
+        {% block title %}
+        FraudGuard AI
+        {% endblock %}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/style.css' %}"
+    >
+
+    {% block extra_css %}
+    {% endblock %}
+
+</head>
+
+<body>
+
+    <!-- ================================
+         NAVIGATION BAR
+    ================================= -->
+
+    <header class="fg-header">
+
+        <nav class="fg-navbar">
+
+            <!-- Logo -->
+
+            <a
+                href="{% url 'home' %}"
+                class="fg-brand"
+            >
+
+                <span class="fg-logo">
+
+                    <svg
+                        width="27"
+                        height="27"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+
+                        <path
+                            d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"
+                        />
+
+                        <path d="m9 12 2 2 4-4"/>
+
+                    </svg>
+
+                </span>
+
+                <span>
+                    FraudGuard <strong>AI</strong>
+                </span>
+
+            </a>
+
+            <!-- Mobile Menu Button -->
+
+            <button
+                type="button"
+                class="fg-menu-toggle"
+                id="fg-menu-toggle"
+                aria-label="Toggle navigation"
+                aria-controls="fg-nav-menu"
+                aria-expanded="false"
+            >
+
+                <span></span>
+                <span></span>
+                <span></span>
+
+            </button>
+
+            <!-- Navigation Links -->
+
+            <div
+                class="fg-nav-menu"
+                id="fg-nav-menu"
+            >
+
+                {% if user.is_authenticated %}
+
+                <a
+                    href="{% url 'dashboard' %}"
+                    class="fg-nav-link {% if request.resolver_match.url_name == 'dashboard' %}fg-active{% endif %}"
+                >
+                    Dashboard
+                </a>
+
+                <a
+                    href="{% url 'dataset_history' %}"
+                    class="fg-nav-link {% if request.resolver_match.url_name == 'dataset_history' or request.resolver_match.url_name == 'upload_dataset' %}fg-active{% endif %}"
+                >
+                    Datasets
+                </a>
+
+                <a
+                    href="{% url 'dataset_history' %}"
+                    class="fg-nav-link {% if request.resolver_match.url_name == 'bulk_prediction' or request.resolver_match.url_name == 'bulk_results' %}fg-active{% endif %}"
+                >
+                    Detection
+                </a>
+
+                <a
+                    href="{% url 'fraud_analytics' %}"
+                    class="fg-nav-link {% if request.resolver_match.url_name == 'fraud_analytics' %}fg-active{% endif %}"
+                >
+                    Analytics
+                </a>
+
+                <a
+                    href="{% url 'transaction_history' %}"
+                    class="fg-nav-link {% if request.resolver_match.url_name == 'transaction_history' %}fg-active{% endif %}"
+                >
+                    History
+                </a>
+
+                <!-- User Information -->
+
+                <div class="fg-user">
+
+                    <span class="fg-avatar">
+
+                        {{ user.first_name|default:user.username|first|upper }}
+
+                    </span>
+
+                    <span class="fg-user-name">
+
+                        {{ user.first_name|default:user.username }}
+
+                    </span>
+
+                </div>
+
+                <!-- Logout -->
+
+                <form
+                    method="POST"
+                    action="{% url 'logout' %}"
+                    class="fg-logout-form"
+                >
+
+                    {% csrf_token %}
+
+                    <button
+                        type="submit"
+                        class="fg-logout-btn"
+                    >
+                        Logout
+                    </button>
+
+                </form>
+
+                {% else %}
+
+                <a
+                    href="{% url 'home' %}"
+                    class="fg-nav-link"
+                >
+                    Home
+                </a>
+
+                <a
+                    href="{% url 'home' %}#about"
+                    class="fg-nav-link"
+                >
+                    About
+                </a>
+
+                <a
+                    href="{% url 'home' %}#features"
+                    class="fg-nav-link"
+                >
+                    Features
+                </a>
+
+                <a
+                    href="{% url 'home' %}#algorithms"
+                    class="fg-nav-link"
+                >
+                    Algorithms
+                </a>
+
+                <a
+                    href="#contact"
+                    class="fg-nav-link"
+                >
+                    Contact
+                </a>
+
+                <a
+                    href="{% url 'login' %}"
+                    class="fg-login-btn"
+                >
+                    Login
+                </a>
+
+                <a
+                    href="{% url 'register' %}"
+                    class="fg-register-btn"
+                >
+                    Register
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </nav>
+
+    </header>
+
+
+    <!-- ================================
+         SUCCESS AND ERROR MESSAGES
+    ================================= -->
+
+    {% if messages %}
+
+    <div
+        class="fg-messages"
+        aria-live="polite"
+    >
+
+        {% for message in messages %}
+
+        <div class="fg-alert {{ message.tags }}">
+
+            <span class="fg-alert-icon">
+
+                {% if 'success' in message.tags %}
+
+                    &#10003;
+
+                {% elif 'error' in message.tags %}
+
+                    &#9888;
+
+                {% elif 'warning' in message.tags %}
+
+                    &#9888;
+
+                {% else %}
+
+                    &#8505;
+
+                {% endif %}
+
+            </span>
+
+            <span class="fg-alert-text">
+                {{ message }}
+            </span>
+
+            <button
+                type="button"
+                class="fg-alert-close"
+                aria-label="Dismiss notification"
+            >
+                &times;
+            </button>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- ================================
+         MAIN PAGE CONTENT
+    ================================= -->
+
+    <main id="main-content" class="fg-main">
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+
+    <!-- ================================
+         FOOTER
+    ================================= -->
+
+    <footer class="fg-footer" id="contact">
+
+        <div class="fg-footer-grid">
+
+            <!-- About Project -->
+
+            <div class="fg-footer-about">
+
+                <h2>
+                    FraudGuard <span>AI</span>
+                </h2>
+
+                <p>
+
+                    An intelligent credit card fraud
+                    detection system designed to identify
+                    suspicious transaction patterns using
+                    machine learning.
+
+                </p>
+
+                <span class="fg-footer-tag">
+
+                    Intelligent Detection.
+                    Secure Transactions.
+
+                </span>
+
+            </div>
+
+            <!-- Quick Links -->
+
+            <div class="fg-footer-column">
+
+                <h3>Quick Links</h3>
+
+                <a href="{% url 'home' %}">
+                    Home
+                </a>
+
+                <a href="{% url 'home' %}#about">
+                    About Project
+                </a>
+
+                <a href="{% url 'home' %}#features">
+                    Features
+                </a>
+
+                <a href="{% url 'home' %}#algorithms">
+                    Algorithms
+                </a>
+
+            </div>
+
+            <!-- Algorithms -->
+
+            <div class="fg-footer-column">
+
+                <h3>Machine Learning</h3>
+
+                <span>Gaussian Naive Bayes</span>
+
+                <span>Hidden Markov Model</span>
+
+                <span>Autoencoder</span>
+
+            </div>
+
+            <!-- Developer Information -->
+
+            <div class="fg-footer-column">
+
+                <h3>Developer</h3>
+
+                <span>Vaishnavi Thunga</span>
+
+                <span>Computer Science and Engineering</span>
+
+                <span>Python | Django | Machine Learning</span>
+
+                <span>Academic Project</span>
+
+            </div>
+
+        </div>
+
+        <div class="fg-footer-bottom">
+
+            <p>
+
+                &copy; {% now "Y" %} FraudGuard AI.
+                All Rights Reserved.
+
+            </p>
+
+            <p>
+
+                Designed and Developed by
+
+                <strong>Vaishnavi Thunga</strong>
+
+            </p>
+
+        </div>
+
+    </footer>
+
+
+    <!-- Back To Top Button -->
+
+    <button
+        type="button"
+        id="fg-back-top"
+        class="fg-back-top"
+        aria-label="Back to top"
+        hidden
+    >
+        &uarr;
+    </button>
+
+
+    <!-- Common JavaScript -->
+
+    <script src="{% static 'js/script.js' %}"></script>
+
+    <!-- Page Specific JavaScript -->
+
+    {% block scripts %}
+    {% endblock %}
+
+</body>
+
+</html>

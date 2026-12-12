@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Fraud Prediction | FraudGuard AI
+{% endblock %}
+
+{% block content %}
+
+<section class="prediction-section">
+
+    <div class="dataset-heading">
+
+        <span class="tag">
+            MACHINE LEARNING PREDICTION
+        </span>
+
+        <h1>Credit Card Fraud Prediction</h1>
+
+        <p>
+            Analyse transaction features using our
+            trained Gaussian Naive Bayes model.
+        </p>
+
+    </div>
+
+
+    <div class="prediction-card">
+
+        <div class="model-info">
+
+            <h3>Selected Algorithm</h3>
+
+            <p>Gaussian Naive Bayes</p>
+
+            <span class="online-status">
+                Model Selected
+            </span>
+
+        </div>
+
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <h2>Transaction Details</h2>
+
+            <p class="statistics-note">
+
+                Enter all 30 numerical features
+                from a compatible anonymized dataset.
+
+            </p>
+
+            <div class="prediction-grid">
+
+                {% for field in form %}
+
+                    <div class="form-group">
+
+                        {{ field.label_tag }}
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+
+                            <p class="field-error">
+                                {{ error }}
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <button type="submit"
+                    class="auth-button">
+
+                Analyse Transaction
+
+            </button>
+
+        </form>
+
+        <a href="{% url 'dashboard' %}"
+           class="back-link">
+
+            Back to Dashboard
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Dataset History | FraudGuard AI
+{% endblock %}
+
+{% block content %}
+
+<section class="dataset-section">
+
+    <div class="dataset-heading">
+
+        <span class="tag">DATASET MANAGEMENT</span>
+
+        <h1>Dataset History</h1>
+
+        <p>
+
+            View uploaded datasets and run automatic
+            fraud detection whenever required.
+
+        </p>
+
+    </div>
+
+    <div class="table-container">
+
+        <table class="dataset-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Dataset Name</th>
+
+                    <th>Dataset Type</th>
+
+                    <th>Total</th>
+
+                    <th>Actual Genuine</th>
+
+                    <th>Actual Fraud</th>
+
+                    <th>Uploaded Date</th>
+
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for dataset in datasets %}
+
+                <tr>
+
+                    <td>{{ dataset.name }}</td>
+
+                    <td>
+
+                        {{ dataset.get_dataset_type_display }}
+
+                    </td>
+
+                    <td>{{ dataset.total_transactions }}</td>
+
+                    {% if dataset.has_labels %}
+
+                    <td class="genuine-text">
+
+                        {{ dataset.genuine_transactions }}
+
+                    </td>
+
+                    <td class="fraud-text">
+
+                        {{ dataset.fraud_transactions }}
+
+                    </td>
+
+                    {% else %}
+
+                    <td>Unknown</td>
+
+                    <td>Unknown</td>
+
+                    {% endif %}
+
+                    <td>
+
+                        {{ dataset.uploaded_at|date:"d M Y" }}
+
+                    </td>
+
+                    <td>
+
+                        <div class="table-actions">
+
+                            <a
+                                href="{% url 'bulk_prediction' dataset.id %}"
+                                class="btn primary-btn"
+                            >
+                                Run Detection
+                            </a>
+
+                            <a
+                                href="{% url 'bulk_results' dataset.id %}"
+                                class="btn secondary-btn"
+                            >
+                                View Results
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="7" class="empty-table">
+
+                        No datasets uploaded yet.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="result-actions">
+
+        <a
+            href="{% url 'upload_dataset' %}"
+            class="btn primary-btn"
+        >
+            Upload New Dataset
+        </a>
+
+        <a
+            href="{% url 'dashboard' %}"
+            class="btn secondary-btn"
+        >
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

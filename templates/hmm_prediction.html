@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Hidden Markov Model | FraudGuard AI
+{% endblock %}
+
+{% block content %}
+
+<section class="prediction-section">
+
+    <div class="dataset-heading">
+
+        <span class="tag">
+            SEQUENTIAL FRAUD DETECTION
+        </span>
+
+        <h1>Hidden Markov Model</h1>
+
+        <p>
+            Analyse transaction sequences and identify
+            unusual spending behaviour using our
+            custom Gaussian Hidden Markov Model.
+        </p>
+
+    </div>
+
+    <div class="prediction-card">
+
+        <div class="model-info">
+
+            <div>
+
+                <h3>Selected Algorithm</h3>
+
+                <p>Custom Gaussian HMM</p>
+
+            </div>
+
+            <span class="online-status">
+                Sequential Analysis
+            </span>
+
+        </div>
+
+        <div class="hmm-description">
+
+            <h3>How does it work?</h3>
+
+            <p>
+                Enter four previous transaction amounts
+                in chronological order, followed by the
+                current transaction amount.
+            </p>
+
+            <p>
+                The model analyses spending patterns
+                and calculates an anomaly score.
+            </p>
+
+            <p class="statistics-note">
+                This experimental model is trained
+                on synthetic sequential transaction data.
+            </p>
+
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <h2>Transaction Details</h2>
+
+            <div class="hmm-input-grid">
+
+                {% for field in form %}
+
+                <div class="form-group">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+
+                    <p class="field-error">
+                        {{ error }}
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <button
+                type="submit"
+                class="btn primary-btn auth-button"
+            >
+                Analyse Spending Behaviour
+            </button>
+
+        </form>
+
+        {% if result %}
+
+        <div class="hmm-result">
+
+            <h2>Transaction Analysis Result</h2>
+
+            {% if result.prediction == 1 %}
+
+            <div class="result-status fraud-result">
+
+                <div class="result-symbol">!</div>
+
+                <h1>Suspicious Transaction</h1>
+
+                <p>
+                    The current transaction shows
+                    unusual spending behaviour.
+                </p>
+
+            </div>
+
+            {% else %}
+
+            <div class="result-status genuine-result">
+
+                <div class="result-symbol">✓</div>
+
+                <h1>Normal Transaction</h1>
+
+                <p>
+                    The transaction was not flagged
+                    by the anomaly detection model.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+            <div class="result-details">
+
+                <div>
+
+                    <p>Current Transaction Amount</p>
+
+                    <h3>
+                        {{ result.amount|floatformat:2 }}
+                    </h3>
+
+                </div>
+
+                <div>
+
+                    <p>Algorithm</p>
+
+                    <h3>{{ result.algorithm }}</h3>
+
+                </div>
+
+                <div>
+
+                    <p>Anomaly Score</p>
+
+                    <h3>{{ result.anomaly_score }}</h3>
+
+                </div>
+
+                <div>
+
+                    <p>Detection Threshold</p>
+
+                    <h3>{{ result.threshold }}</h3>
+
+                </div>
+
+            </div>
+
+            <div class="hmm-decision">
+
+                <h3>Model Decision</h3>
+
+                {% if result.prediction == 1 %}
+
+                <p class="fraud-text">
+
+                    The anomaly score exceeds the
+                    detection threshold.
+
+                </p>
+
+                {% else %}
+
+                <p class="genuine-text">
+
+                    The anomaly score does not exceed
+                    the detection threshold.
+
+                </p>
+
+                {% endif %}
+
+                <p class="statistics-note">
+
+                    An anomaly score is not a fraud
+                    probability. Suspicious transactions
+                    require further investigation.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+        <a
+            href="{% url 'dashboard' %}"
+            class="back-link"
+        >
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Upload Dataset | FraudGuard AI
+{% endblock %}
+
+{% block content %}
+
+<section class="dataset-section">
+
+    <div class="dataset-heading">
+
+        <span class="tag">AUTOMATIC FRAUD DETECTION</span>
+
+        <h1>Upload Transaction Dataset</h1>
+
+        <p>
+            Upload a CSV dataset and automatically
+            analyse transactions using machine learning.
+        </p>
+
+    </div>
+
+    <div class="upload-card">
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+
+            <div class="form-group">
+
+                {{ field.label_tag }}
+
+                {{ field }}
+
+                {% for error in field.errors %}
+
+                <p class="field-error">{{ error }}</p>
+
+                {% endfor %}
+
+            </div>
+
+            {% endfor %}
+
+            <button
+                type="submit"
+                class="btn primary-btn auth-button"
+            >
+                Upload and Continue
+            </button>
+
+        </form>
+
+        <div class="dataset-info">
+
+            <h3>Supported Datasets</h3>
+
+            <h4>Standard Credit Card Dataset</h4>
+
+            <p>Time, V1–V28, Amount</p>
+
+            <p>Algorithms: Naive Bayes and Autoencoder</p>
+
+            <h4>Sequential Transaction Dataset</h4>
+
+            <p>Customer_ID, Transaction_ID, Amount</p>
+
+            <p>Algorithm: Hidden Markov Model</p>
+
+            <p class="statistics-note">
+
+                The Class column is optional.
+                Upload only compatible anonymized
+                or synthetic transaction data.
+
+            </p>
+
+        </div>
+
+        <a
+            href="{% url 'dashboard' %}"
+            class="back-link"
+        >
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

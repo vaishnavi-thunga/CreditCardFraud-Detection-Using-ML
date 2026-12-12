@@ -1,0 +1,519 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+FraudGuard AI | Credit Card Fraud Detection
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <span class="tag">
+            INTELLIGENT FINANCIAL SECURITY
+        </span>
+
+        <h1>
+            Detect Fraud.<br>
+            Protect Every <span>Transaction.</span>
+        </h1>
+
+        <p>
+            An intelligent credit card fraud detection system
+            that uses machine learning to identify suspicious
+            transactions and analyse financial transaction patterns.
+        </p>
+
+        <div class="hero-buttons">
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'dashboard' %}"
+                   class="btn primary-btn">
+                    Go to Dashboard
+                </a>
+
+            {% else %}
+
+                <a href="{% url 'register' %}"
+                   class="btn primary-btn">
+                    Get Started
+                </a>
+
+            {% endif %}
+
+            <a href="#about" class="btn secondary-btn">
+                Learn More
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="hero-visual">
+
+        <div class="security-card">
+
+            <div class="security-icon">
+                &#128737;
+            </div>
+
+            <h2>FraudGuard AI</h2>
+
+            <p>Intelligent Transaction Analysis</p>
+
+            <div class="security-line"></div>
+
+            <div class="security-item">
+                <span>Machine Learning</span>
+                <span class="active-text">Enabled</span>
+            </div>
+
+            <div class="security-item">
+                <span>Fraud Detection</span>
+                <span class="active-text">Available</span>
+            </div>
+
+            <div class="security-item">
+                <span>Detection Models</span>
+                <span class="active-text">03</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- ======================================
+     ABOUT THE PROJECT
+======================================= -->
+
+<section id="about" class="section">
+
+    <div class="section-heading">
+
+        <span class="tag">ABOUT THE PROJECT</span>
+
+        <h2>Intelligent Fraud Detection</h2>
+
+        <p>
+            Combining machine learning and data analytics
+            to identify potentially fraudulent transactions.
+        </p>
+
+    </div>
+
+    <div class="about-container">
+
+        <!-- Left Side Content -->
+
+        <div class="about-content">
+
+            <h3>Protecting Financial Transactions</h3>
+
+            <p>
+                Credit card fraud is a major challenge in
+                digital financial systems. Traditional fraud
+                detection methods may struggle to identify
+                unusual and evolving transaction patterns.
+            </p>
+
+            <p>
+                FraudGuard AI uses machine learning algorithms
+                to analyse transaction datasets, identify
+                suspicious activities and present results
+                through interactive visualisations.
+            </p>
+
+            <p>
+                Users can upload datasets and automatically
+                analyse transactions without manually entering
+                individual transaction details.
+            </p>
+
+        </div>
+
+        <!-- Right Side Animation -->
+
+        <div class="about-animation" aria-hidden="true">
+
+            <div class="security-glow"></div>
+
+            <div class="security-orbit orbit-one"></div>
+
+            <div class="security-orbit orbit-two"></div>
+
+            <!-- Floating Status -->
+
+            <div class="floating-status monitoring-status">
+
+                <span class="monitoring-dot"></span>
+
+                AI Monitoring
+
+            </div>
+
+            <!-- Animated Credit Card -->
+
+            <div class="animated-credit-card">
+
+                <div class="credit-card-header">
+
+                    <span>FRAUDGUARD AI</span>
+
+                    <span>)))</span>
+
+                </div>
+
+                <div class="credit-card-chip"></div>
+
+                <div class="credit-card-number">
+
+                    •••• •••• •••• 2026
+
+                </div>
+
+                <div class="credit-card-bottom">
+
+                    SECURE TRANSACTIONS
+
+                </div>
+
+                <!-- Security Shield -->
+
+                <div class="animated-shield">
+
+                    <svg
+                        viewBox="0 0 120 140"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+
+                        <path
+                            d="M60 5 L110 25 V65
+                               C110 100 85 120 60 135
+                               C35 120 10 100 10 65
+                               V25 Z"
+                            fill="#10243c"
+                            stroke="#38bdf8"
+                            stroke-width="3"
+                        />
+
+                        <path
+                            d="M35 68 L52 85 L85 48"
+                            stroke="#22c55e"
+                            stroke-width="8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+
+                    </svg>
+
+                </div>
+
+                <!-- Scanning Effect -->
+
+                <div class="credit-card-scan"></div>
+
+            </div>
+
+            <!-- Bottom Floating Status -->
+
+            <div class="floating-status detection-status">
+
+                <span class="detection-dot"></span>
+
+                Threat Detection
+
+            </div>
+
+            <span class="security-particle particle-one"></span>
+
+            <span class="security-particle particle-two"></span>
+
+            <span class="security-particle particle-three"></span>
+
+            <span class="security-particle particle-four"></span>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Four Core Features -->
+
+<section id="features" class="section alternate-section">
+
+    <div class="section-heading">
+
+        <span class="tag">SYSTEM FEATURES</span>
+
+        <h2>Core Features</h2>
+
+        <p>
+            Everything you need to analyse transactions
+            and identify potential financial fraud.
+        </p>
+
+    </div>
+
+    <div class="card-grid four-module-grid">
+
+        <div class="feature-card">
+
+            <div class="feature-icon">01</div>
+
+            <h3>Dataset Management</h3>
+
+            <p>
+                Upload, validate and manage historical
+                credit card transaction datasets through
+                a simple and organised interface.
+            </p>
+
+        </div>
+
+        <div class="feature-card">
+
+            <div class="feature-icon">02</div>
+
+            <h3>Automatic Fraud Detection</h3>
+
+            <p>
+                Automatically analyse uploaded transactions
+                using Naive Bayes, Hidden Markov Model
+                and Autoencoder according to dataset compatibility.
+            </p>
+
+        </div>
+
+        <div class="feature-card">
+
+            <div class="feature-icon">03</div>
+
+            <h3>Fraud Analytics</h3>
+
+            <p>
+                Understand genuine and suspicious transaction
+                distributions using interactive doughnut charts,
+                bar graphs and transaction statistics.
+            </p>
+
+        </div>
+
+        <div class="feature-card">
+
+            <div class="feature-icon">04</div>
+
+            <h3>Transaction History</h3>
+
+            <p>
+                Access previous detection results, review
+                suspicious transactions and download
+                prediction records for further analysis.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Machine Learning Algorithms -->
+
+<section id="algorithms" class="section">
+
+    <div class="section-heading">
+
+        <span class="tag">MACHINE LEARNING ENGINE</span>
+
+        <h2>Intelligent Detection Algorithms</h2>
+
+        <p>
+            Three machine learning approaches for
+            identifying suspicious transaction patterns.
+        </p>
+
+    </div>
+
+    <div class="card-grid">
+
+        <div class="algorithm-card">
+
+            <div class="algorithm-icon">NB</div>
+
+            <h3>Naive Bayes</h3>
+
+            <span class="algorithm-type">
+                Supervised Learning
+            </span>
+
+            <p>
+                A probabilistic classification algorithm
+                that identifies potentially fraudulent
+                transactions based on learned feature
+                distributions.
+            </p>
+
+        </div>
+
+        <div class="algorithm-card">
+
+            <div class="algorithm-icon">HMM</div>
+
+            <h3>Hidden Markov Model</h3>
+
+            <span class="algorithm-type">
+                Sequential Learning
+            </span>
+
+            <p>
+                Analyses customer transaction sequences
+                and detects unusual changes in spending
+                behaviour using hidden states.
+            </p>
+
+        </div>
+
+        <div class="algorithm-card">
+
+            <div class="algorithm-icon">AE</div>
+
+            <h3>Autoencoder</h3>
+
+            <span class="algorithm-type">
+                Anomaly Detection
+            </span>
+
+            <p>
+                A neural network that learns normal
+                transaction patterns and identifies
+                unusual transactions through
+                reconstruction errors.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- System Workflow -->
+
+<section class="section alternate-section">
+
+    <div class="section-heading">
+
+        <span class="tag">SYSTEM WORKFLOW</span>
+
+        <h2>How It Works</h2>
+
+        <p>
+            Detect suspicious transactions in four simple steps.
+        </p>
+
+    </div>
+
+    <div class="workflow">
+
+        <div class="workflow-step">
+
+            <div class="step-number">01</div>
+
+            <h3>Upload Dataset</h3>
+
+            <p>
+                Upload a compatible CSV transaction dataset.
+            </p>
+
+        </div>
+
+        <div class="workflow-step">
+
+            <div class="step-number">02</div>
+
+            <h3>Select Algorithm</h3>
+
+            <p>
+                Choose a compatible machine learning model.
+            </p>
+
+        </div>
+
+        <div class="workflow-step">
+
+            <div class="step-number">03</div>
+
+            <h3>Detect Fraud</h3>
+
+            <p>
+                Automatically analyse uploaded transactions.
+            </p>
+
+        </div>
+
+        <div class="workflow-step">
+
+            <div class="step-number">04</div>
+
+            <h3>View Results</h3>
+
+            <p>
+                Explore graphical results and suspicious records.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Call To Action -->
+
+<section class="cta-section">
+
+    <span class="tag">GET STARTED</span>
+
+    <h2>Start Analysing Transactions Today</h2>
+
+    <p>
+        Upload your dataset and discover suspicious
+        transaction patterns with FraudGuard AI.
+    </p>
+
+    {% if user.is_authenticated %}
+
+        <a href="{% url 'dashboard' %}"
+           class="btn primary-btn">
+            Open Dashboard
+        </a>
+
+    {% else %}
+
+        <a href="{% url 'register' %}"
+           class="btn primary-btn">
+            Create Your Account
+        </a>
+
+        <a href="{% url 'login' %}"
+           class="btn secondary-btn">
+            Login
+        </a>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Automatic Fraud Detection | FraudGuard AI
+{% endblock %}
+
+{% block content %}
+
+<section class="prediction-section">
+
+    <div class="dataset-heading">
+
+        <span class="tag">BULK TRANSACTION ANALYSIS</span>
+
+        <h1>Automatic Fraud Detection</h1>
+
+        <p>
+            Select the algorithms and analyse your
+            uploaded transactions automatically.
+        </p>
+
+    </div>
+
+    <div class="prediction-card">
+
+        <div class="bulk-dataset-card">
+
+            <div class="bulk-file-icon">CSV</div>
+
+            <div>
+
+                <h2>{{ dataset.name }}</h2>
+
+                <p>{{ dataset.get_dataset_type_display }}</p>
+
+                <p>
+                    Uploaded:
+                    {{ dataset.uploaded_at|date:"d M Y, H:i" }}
+                </p>
+
+            </div>
+
+            <span class="online-status">Dataset Ready</span>
+
+        </div>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+
+                <p>Total Transactions</p>
+
+                <h2>{{ dataset.total_transactions }}</h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <p>Actual Labels</p>
+
+                <h2>
+
+                    {% if dataset.has_labels %}
+
+                    Available
+
+                    {% else %}
+
+                    Unknown
+
+                    {% endif %}
+
+                </h2>
+
+            </div>
+
+        </div>
+
+        <form method="POST" id="bulk-form">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <h2>Select Detection Algorithms</h2>
+
+            <p class="statistics-note">
+
+                Only compatible algorithms are displayed.
+
+            </p>
+
+            <div class="algorithm-selection">
+
+                {% for checkbox in form.algorithms %}
+
+                <div class="algorithm-option">
+
+                    {{ checkbox }}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {{ form.algorithms.errors }}
+
+            {% if dataset.dataset_type == 'sequential' %}
+
+            <p class="statistics-note">
+
+                HMM is an experimental model trained on
+                synthetic sequential transaction data.
+                The first four transactions per customer
+                cannot be classified.
+
+            </p>
+
+            {% endif %}
+
+            <button
+                type="submit"
+                class="btn primary-btn auth-button"
+                id="run-detection"
+            >
+                Run Fraud Detection
+            </button>
+
+            <div id="loading-message" hidden>
+
+                <div class="loading-spinner"></div>
+
+                <h3>Analysing Transactions...</h3>
+
+                <p>
+
+                    Please wait while the selected
+                    models process your dataset.
+
+                </p>
+
+            </div>
+
+        </form>
+
+        <div class="result-actions">
+
+            <a
+                href="{% url 'bulk_results' dataset.id %}"
+                class="btn secondary-btn"
+            >
+                View Previous Results
+            </a>
+
+            <a
+                href="{% url 'dataset_history' %}"
+                class="back-link"
+            >
+                ← Dataset History
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+
+    const bulkForm = document.getElementById("bulk-form");
+
+    bulkForm.addEventListener("submit", function(event) {
+
+        const selected = bulkForm.querySelectorAll(
+            'input[type="checkbox"]:checked'
+        );
+
+        if (selected.length === 0) {
+
+            event.preventDefault();
+
+            alert("Please select at least one algorithm.");
+
+            return;
+
+        }
+
+        document.getElementById(
+            "run-detection"
+        ).disabled = true;
+
+        document.getElementById(
+            "run-detection"
+        ).textContent = "Processing...";
+
+        document.getElementById(
+            "loading-message"
+        ).hidden = false;
+
+    });
+
+</script>
+
+{% endblock %}

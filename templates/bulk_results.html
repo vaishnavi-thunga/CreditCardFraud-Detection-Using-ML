@@ -1,0 +1,402 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+Fraud Detection Results | FraudGuard AI
+{% endblock %}
+
+{% block content %}
+
+<section class="prediction-section">
+
+    <div class="dataset-heading">
+
+        <span class="tag">
+            INTELLIGENT FRAUD ANALYTICS
+        </span>
+
+        <h1>Fraud Detection Results</h1>
+
+        <p>
+            Visualise transaction predictions
+            and identify suspicious transactions.
+        </p>
+
+    </div>
+
+    <!-- Dataset Information -->
+
+    <div class="bulk-dataset-card">
+
+        <div class="bulk-file-icon">CSV</div>
+
+        <div>
+
+            <h2>{{ dataset.name }}</h2>
+
+            <p>{{ dataset.get_dataset_type_display }}</p>
+
+            <p>
+                Total Transactions:
+                {{ dataset.total_transactions }}
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Algorithm Comparison -->
+
+    {% if comparison_data|length > 1 %}
+
+    <div class="analytics-panel">
+
+        <h2>Algorithm Comparison</h2>
+
+        <p class="statistics-note">
+            Comparison of the latest prediction
+            results from each algorithm.
+        </p>
+
+        <div class="analytics-grid">
+
+            <div class="chart-card">
+
+                <h3>Transaction Classification</h3>
+
+                <div class="chart-wrapper">
+
+                    <canvas id="comparisonChart"></canvas>
+
+                </div>
+
+            </div>
+
+            <div class="chart-card">
+
+                <h3>Flagged Transaction Rate</h3>
+
+                <div class="chart-wrapper">
+
+                    <canvas id="fraudRateChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- Individual Algorithm Results -->
+
+    {% for result in result_cards %}
+
+    <div class="analytics-panel">
+
+        <div class="bulk-result-header">
+
+            <div>
+
+                <span class="tag">
+                    DETECTION RESULTS
+                </span>
+
+                <h2>{{ result.algorithm }}</h2>
+
+                <p>
+                    {{ result.created_at|date:"d M Y, H:i" }}
+                </p>
+
+            </div>
+
+            <span class="online-status">
+                Completed
+            </span>
+
+        </div>
+
+
+        <!-- Transaction Statistics -->
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+
+                <p>Total Transactions</p>
+
+                <h2>{{ result.total }}</h2>
+
+            </div>
+
+            <div class="stat-card genuine">
+
+                <p>Predicted Genuine</p>
+
+                <h2>{{ result.genuine }}</h2>
+
+            </div>
+
+            <div class="stat-card fraud">
+
+                <p>Suspicious Transactions</p>
+
+                <h2>{{ result.fraud }}</h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <p>Flagged Rate</p>
+
+                <h2>
+
+                    {% if result.analysed %}
+
+                    {{ result.fraud_rate|floatformat:4 }}%
+
+                    {% else %}
+
+                    N/A
+
+                    {% endif %}
+
+                </h2>
+
+            </div>
+
+        </div>
+
+        <p class="statistics-note">
+
+            Analysed: {{ result.analysed }}
+
+            |
+
+            Skipped: {{ result.skipped }}
+
+        </p>
+
+
+        <!-- Graphs -->
+
+        <div class="analytics-grid">
+
+            <div class="chart-card">
+
+                <h3>Transaction Distribution</h3>
+
+                <div class="chart-wrapper">
+
+                    <canvas
+                        id="distribution-{{ result.id }}"
+                    ></canvas>
+
+                </div>
+
+            </div>
+
+            <div class="chart-card">
+
+                <h3>Transaction Classification</h3>
+
+                <div class="chart-wrapper">
+
+                    <canvas
+                        id="classification-{{ result.id }}"
+                    ></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Suspicious Transactions -->
+
+        <h2 class="dashboard-subtitle">
+
+            Suspicious Transactions
+
+        </h2>
+
+        <p class="statistics-note">
+
+            Showing up to the first 20 flagged transactions.
+
+        </p>
+
+        {% if result.file_error %}
+
+        <p class="field-error">
+            Unable to read the saved prediction file.
+        </p>
+
+        {% endif %}
+
+        <div class="table-container">
+
+            <table class="dataset-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Transaction Row</th>
+
+                        <th>Amount</th>
+
+                        <th>Algorithm</th>
+
+                        <th>Prediction</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for transaction in result.suspicious_transactions %}
+
+                    <tr>
+
+                        <td>{{ transaction.row_number }}</td>
+
+                        <td>
+                            {{ transaction.amount|floatformat:2 }}
+                        </td>
+
+                        <td>{{ result.algorithm }}</td>
+
+                        <td>
+
+                            <span class="suspicious-badge">
+                                Suspicious
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="4" class="empty-table">
+
+                            {% if result.file_error %}
+
+                            Transaction details unavailable.
+
+                            {% else %}
+
+                            No suspicious transactions detected.
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- Download Options -->
+
+        <div class="result-actions">
+
+            <a
+                href="{% url 'download_bulk_result' result.id %}"
+                class="btn primary-btn"
+            >
+                Download Prediction CSV
+            </a>
+
+            <button
+                type="button"
+                class="btn secondary-btn"
+                onclick="downloadChart('distribution-{{ result.id }}')"
+            >
+                Download Chart
+            </button>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <div class="prediction-card">
+
+        <h2>No Prediction Results Yet</h2>
+
+        <p>
+            Run automatic fraud detection
+            to generate results.
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+
+    <!-- Navigation -->
+
+    <div class="result-actions">
+
+        <a
+            href="{% url 'bulk_prediction' dataset.id %}"
+            class="btn primary-btn"
+        >
+            Run Detection Again
+        </a>
+
+        <a
+            href="{% url 'dataset_history' %}"
+            class="btn secondary-btn"
+        >
+            Dataset History
+        </a>
+
+        <a
+            href="{% url 'dashboard' %}"
+            class="btn secondary-btn"
+        >
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    <p class="statistics-note">
+
+        Suspicious transactions are model-generated
+        alerts, not confirmed fraudulent transactions.
+
+    </p>
+
+</section>
+
+{{ chart_data|json_script:"fraud-chart-data" }}
+
+{{ comparison_data|json_script:"comparison-chart-data" }}
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+<script src="{% static 'js/charts.js' %}"></script>
+
+{% endblock %}
